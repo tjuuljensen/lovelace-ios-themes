@@ -57,102 +57,41 @@ By default, iOS Themes now use **remote background images** hosted on GitHub for
 - The default themes use background images stored in our GitHub repository.
 - To switch to the default themes, no configuration beyond the installation steps is necessary.
 
-### **Local Backgrounds (Alternative Versions)**
+### Local backgrounds (alternative versions)
 
-For the alternative themes, you will need to **download the images and store them locally** in your Home Assistant's `/config/www/ios-themes` directory. Home Assistant automatically serves files from the `www` folder under `/local/`.
+Themes ending in `-alternative` request images from `/local/ios-themes/`.
+Home Assistant serves that URL from `/config/www/ios-themes/`. Installing
+the YAML under `/config/themes/ios-themes/` alone leaves these URLs empty.
 
----
+1. Install the theme YAML using the [installation instructions](#installation).
+2. Create `/config/www/ios-themes/` on the Home Assistant host. From the
+   same version of this repository, copy **all 14** `themes/homekit-bg-*.jpg`
+   images there, including Ferrari and Mercedes. Keep the original filenames.
+3. After each theme update, repeat the copy for new or changed files. If
+   the theme folder on the host already contains the matching JPEGs, run
+   the following in a Home Assistant terminal to copy and verify them.
 
-<details>
-<summary>📥 How to Download Backgrounds for Local Use (Alternative Themes)</summary>
-
-### **Step-by-Step Local Background Setup**:
-
-To use locally hosted background images, follow the instructions below.
-
-1. **Create the necessary directory**:
-   Open a terminal (or SSH into your Home Assistant setup) and run the following command to ensure the correct folder structure is in place:
-   ```bash
-   mkdir -p /config/www/ios-themes
-   ```
-
-2. **Download the background images**:
-   Download the required background images using `wget` commands. This will store them in the `/config/www/ios-themes` folder.
-   
-   For example:
-   ```bash
-   # Dark Blue background
-   wget -O /config/www/ios-themes/homekit-bg-dark-blue.jpg https://raw.githubusercontent.com/basnijholt/lovelace-ios-themes/master/themes/homekit-bg-dark-blue.jpg
-   
-   # Light Blue background
-   wget -O /config/www/ios-themes/homekit-bg-dark-blue.jpg https://raw.githubusercontent.com/basnijholt/lovelace-ios-themes/master/themes/homekit-bg-light-blue.jpg
-   
-   # Add more backgrounds as needed for other themes
-   ```
-
-   Repeat the command for all the backgrounds you need (ensure to replace `dark-blue.jpg` with the appropriate background name from the themes you're using).
-
-3. **Switch to the alternative theme**:
-   In your Home Assistant profile settings, select the **alternative version** of the theme you want to use.  
-   Example: `ios-dark-mode-dark-blue-alternative`
-
-   **Important:** For images hosted locally, the background paths in the theme are referenced as `/local/ios-themes/...`.
-
----
-
-### **Command Summary for Downloading Backgrounds**:
-
-Here are commands to download all available backgrounds:
-
-```bash
-# Dark Blue
-wget -O /config/www/ios-themes/homekit-bg-dark-blue.jpg https://raw.githubusercontent.com/basnijholt/lovelace-ios-themes/master/themes/homekit-bg-dark-blue.jpg
-
-# Light Blue
-wget -O /config/www/ios-themes/homekit-bg-light-blue.jpg https://raw.githubusercontent.com/basnijholt/lovelace-ios-themes/master/themes/homekit-bg-light-blue.jpg
-
-# Dark Green
-wget -O /config/www/ios-themes/homekit-bg-dark-green.jpg https://raw.githubusercontent.com/basnijholt/lovelace-ios-themes/master/themes/homekit-bg-dark-green.jpg
-
-# Light Green
-wget -O /config/www/ios-themes/homekit-bg-light-green.jpg https://raw.githubusercontent.com/basnijholt/lovelace-ios-themes/master/themes/homekit-bg-light-green.jpg
-
-# Orange
-wget -O /config/www/ios-themes/homekit-bg-orange.jpg https://raw.githubusercontent.com/basnijholt/lovelace-ios-themes/master/themes/homekit-bg-orange.jpg
-
-# Blue Red
-wget -O /config/www/ios-themes/homekit-bg-blue-red.jpg https://raw.githubusercontent.com/basnijholt/lovelace-ios-themes/master/themes/homekit-bg-blue-red.jpg
-
-# Red
-wget -O /config/www/ios-themes/homekit-bg-red.jpg https://raw.githubusercontent.com/basnijholt/lovelace-ios-themes/master/themes/homekit-bg-red.jpg
-
-# Dark Grey
-wget -O /config/www/ios-themes/homekit-bg-dark-grey.jpg https://raw.githubusercontent.com/tjuuljensen/lovelace-ios-themes/master/themes/homekit-bg-dark-grey.jpg
-
-# Light Grey
-wget -O /config/www/ios-themes/homekit-bg-light-grey.jpg https://raw.githubusercontent.com/tjuuljensen/lovelace-ios-themes/master/themes/homekit-bg-light-grey.jpg
-
-# Formula 1 - Ferrari
-wget -O /config/www/ios-themes/homekit-bg-dark-ferrari.jpg https://raw.githubusercontent.com/tjuuljensen/lovelace-ios-themes/master/themes/homekit-bg-dark-ferrari.jpg
-
-# Formula 1 - Mercedes
-wget -O /config/www/ios-themes/homekit-bg-dark-mercedes.jpg https://raw.githubusercontent.com/tjuuljensen/lovelace-ios-themes/master/themes/homekit-bg-dark-mercedes.jpg
-
-# Magenta Purple
-wget -O /config/www/ios-themes/homekit-bg-magenta-purple.jpg https://raw.githubusercontent.com/tjuuljensen/lovelace-ios-themes/master/themes/homekit-bg-magenta-purple.jpg
-
-# Navy Purple
-wget -O /config/www/ios-themes/homekit-bg-navy-purple.jpg https://raw.githubusercontent.com/tjuuljensen/lovelace-ios-themes/master/themes/homekit-bg-navy-purple.jpg
-
-# Teal Cyan
-wget -O /config/www/ios-themes/homekit-bg-teal-cyan.jpg https://raw.githubusercontent.com/tjuuljensen/lovelace-ios-themes/master/themes/homekit-bg-teal-cyan.jpg
+```sh
+(
+  set -eu
+  cd /config/themes/ios-themes
+  dest=/config/www/ios-themes
+  mkdir -p "$dest"
+  set -- homekit-bg-*.jpg
+  [ "$#" -eq 14 ] || { echo "Expected 14 backgrounds. Check the theme release." >&2; exit 1; }
+  for image in "$@"; do
+    cp "$image" "$dest/$image"
+    cmp "$image" "$dest/$image"
+  done
+)
 ```
 
----
-
-After placing the images in the `/config/www/ios-themes/` directory, reload your Home Assistant theme settings (or restart Home Assistant) and enjoy using the responsive, locally hosted backgrounds!
-
-</details>
+Open `/local/ios-themes/homekit-bg-dark-ferrari.jpg` and
+`/local/ios-themes/homekit-bg-dark-mercedes.jpg` on your Home Assistant
+server. Both should display images. If you see a 404, check the `www`
+directory and filenames. Reload themes if the YAML changed, refresh the
+browser, then select an alternative theme such as
+`ios-dark-mode-dark-ferrari-alternative` in your profile.
 
 ---
 
